@@ -26,8 +26,12 @@ Motors and everything related to them.
     │   ├── ticks_vs_time.txt          # 6001-sample 10 kHz serial capture
     │   ├── ticks_vs_time.py           # 3-subplot analysis (raw ticks, tanh vs. Savitzky-Golay, angular velocity)
     │   └── Figure_1.png               # Rendered 3-subplot comparison (SAMPLE_STEP = 6)
-    └── motor_stopping_distance/       # Refactored 10 kHz stopping-distance Arduino sketch
-        └── motor_stopping_distance.ino
+    ├── motor_stopping_distance/       # Refactored 10 kHz stopping-distance Arduino sketch
+    │   └── motor_stopping_distance.ino
+    └── multi_pwm_stopping_distance/   # Multi-PWM (10%–100%) stopping-distance sweep
+        ├── multiple_pwm_sd.txt        # 10-run 2 kHz serial capture (10%–100% PWM, 250 ms pulse)
+        ├── plot_multi_pwm_stopping_distance.py  # Plots step responses and computes coasting distance
+        └── step_response_multiple_pwms.png      # Rendered multi-PWM position & stopping-distance plot
 ```
 
 ## Notes
