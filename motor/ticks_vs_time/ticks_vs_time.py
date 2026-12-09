@@ -460,14 +460,18 @@ ax2.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
 # SUBPLOT 3: ANGULAR VELOCITY COMPARISON
 # ==========================================
 
-ax3.plot(
-    t_ms,
-    omega_raw,
+# Show raw central-difference velocity only from 85 to 120 ms.
+# Tanh and Savitzky-Golay curves still cover the full experiment.
+central_window = (t_ms >= 85.0) & (t_ms <= 200.0)
+
+ax3.scatter(
+    t_ms[central_window],
+    omega_raw[central_window],
     color="gray",
-    linewidth=0.7,
-    alpha=0.45,
+    s=9,
+    alpha=0.7,
     zorder=1,
-    label="Raw encoder velocity (central difference)"
+    label="Raw encoder velocity (central difference, 85–150 ms)"
 )
 
 ax3.plot(
@@ -533,7 +537,7 @@ for axis in (ax1, ax2, ax3):
 plt.tight_layout()
 
 plt.savefig(
-    BASE_DIR / "motor_all_plots_comparison.png",
+    BASE_DIR / "motor_all_plots_central_points_85_120ms.png",
     dpi=300,
     bbox_inches="tight"
 )
