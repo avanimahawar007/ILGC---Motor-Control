@@ -14,6 +14,21 @@ BASE_DIR = Path(__file__).resolve().parent
 FILE = BASE_DIR / "ticks_vs_time.txt"
 
 # ==========================================
+# GLOBAL DATA / PLOT SETTINGS
+# ==========================================
+
+SAMPLE_STEP = 6      # 2 = every other sample; 1 = every sample
+PLOT_START_MS = 0.0   # Beginning of the visible interval on ALL graphs
+PLOT_END_MS = 600.0   # End of the visible interval on ALL graphs
+
+# The tanh and Savitzky-Golay fits use the full downsampled recording.
+# These plot bounds control the displayed time interval on all 3 graphs.
+if not isinstance(SAMPLE_STEP, int) or SAMPLE_STEP < 1:
+    raise ValueError("SAMPLE_STEP must be a positive integer")
+if PLOT_START_MS >= PLOT_END_MS:
+    raise ValueError("PLOT_START_MS must be smaller than PLOT_END_MS")
+
+# ==========================================
 # READ ARDUINO CSV DATA
 # ==========================================
 
@@ -54,6 +69,11 @@ df = pd.read_csv(StringIO("\n".join(csv_lines)))
 
 samples = df[df["Event"] == "SAMPLE"].copy()
 samples = samples.sort_values("Time_us").reset_index(drop=True)
+
+# Use the same reduced sample set for EVERY plot, fit and derivative.
+samples = samples.iloc[::SAMPLE_STEP].reset_index(drop=True)
+if len(samples) < 5:
+    raise ValueError("Not enough samples after downsampling")
 
 events = df[df["Event"].isin(["PWM_ON", "PWM_OFF"])]
 
@@ -152,13 +172,15 @@ print(f"Ticks at PWM OFF:     {pwm_off_ticks}")
 print(f"Final ticks:          {final_ticks}")
 print(f"Post-OFF movement:    {post_stop_ticks:+d} ticks")
 print("===================================\n")
+print(f"Retained samples (1 in {SAMPLE_STEP}): {len(samples)}")
+print(f"Shared plot interval: {PLOT_START_MS:g}–{PLOT_END_MS:g} ms")
 
 # ==========================================
 # PREPARE DATA FOR FITTING
 # ==========================================
 
 TICKS_PER_REV = 2707
-SG_WINDOW_SIZE = 151
+SG_WINDOW_SIZE = 151  # 151 retained samples (~30 ms when SAMPLE_STEP=2)
 SG_POLYNOMIAL_DEGREE = 3
 
 t = samples["Time_us"].to_numpy() / 1_000_000.0   # seconds
@@ -427,7 +449,7 @@ ax2.plot(
     alpha=0.9,
     marker=".",
     markersize=2.5,
-    markevery=50,
+    markevery=25,
     label="Original encoder ticks (measured)",
     zorder=5
 )
@@ -460,18 +482,16 @@ ax2.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
 # SUBPLOT 3: ANGULAR VELOCITY COMPARISON
 # ==========================================
 
-# Show raw central-difference velocity only from 85 to 120 ms.
-# Tanh and Savitzky-Golay curves still cover the full experiment.
-central_window = (t_ms >= 85.0) & (t_ms <= 200.0)
-
+# Scatter raw central-difference velocity for the SAME interval
+# as every other plot (common x-axis limits are applied below).
 ax3.scatter(
-    t_ms[central_window],
-    omega_raw[central_window],
+    t_ms,
+    omega_raw,
     color="gray",
     s=9,
     alpha=0.7,
     zorder=1,
-    label="Raw encoder velocity (central difference, 85–150 ms)"
+    label="Raw encoder velocity (central difference)"
 )
 
 ax3.plot(
@@ -528,7 +548,7 @@ for axis in (ax1, ax2, ax3):
         alpha=0.07
     )
 
-    axis.set_xlim(0, t_ms.max())
+    axis.set_xlim(PLOT_START_MS, PLOT_END_MS)
 
 # ==========================================
 # SAVE + SHOW
@@ -537,7 +557,7 @@ for axis in (ax1, ax2, ax3):
 plt.tight_layout()
 
 plt.savefig(
-    BASE_DIR / "motor_all_plots_central_points_85_120ms.png",
+    BASE_DIR / "motor_all_plots_every_other_sample.png",
     dpi=300,
     bbox_inches="tight"
 )
