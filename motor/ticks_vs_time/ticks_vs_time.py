@@ -384,28 +384,41 @@ ax1.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
 # SUBPLOT 2: POSITION COMPARISON
 # ==========================================
 
-ax2.plot(
-    t_ms,
-    N,
-    color="gray",
-    linewidth=1.2,
-    alpha=0.55,
-    label="Actual encoder ticks"
-)
-
+# Draw both fits first so the measured encoder data
+# remains visible above them (especially above SG).
 ax2.plot(
     t_ms,
     N_tanh,
+    color="tab:orange",
     linewidth=2.2,
-    label="Tanh fit"
+    label="Tanh fit",
+    zorder=2
 )
 
 ax2.plot(
     t_ms,
     N_sg,
+    color="tab:green",
     linewidth=2.0,
     linestyle="--",
-    label="Savitzky-Golay fit"
+    label="Savitzky-Golay fit",
+    zorder=3
+)
+
+# Original measured ticks plotted LAST / ON TOP.
+# Small spaced markers help distinguish original
+# measurements from the nearly identical SG curve.
+ax2.plot(
+    t_ms,
+    N,
+    color="tab:blue",
+    linewidth=1.0,
+    alpha=0.9,
+    marker=".",
+    markersize=2.5,
+    markevery=50,
+    label="Original encoder ticks (measured)",
+    zorder=5
 )
 
 fit_box = (
