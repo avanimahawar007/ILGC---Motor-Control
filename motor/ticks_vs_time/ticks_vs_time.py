@@ -230,6 +230,17 @@ dNdt_sg = savgol_filter(
 omega_sg = dNdt_sg * (2.0 * np.pi / TICKS_PER_REV)
 
 # ==========================================
+# RAW ENCODER VELOCITY: CENTRAL DIFFERENCE
+# ==========================================
+
+# Interior points: second-order central differences using
+# actual timestamps (handles small sampling-time variations).
+# Endpoints: one-sided finite differences.
+# Units: ticks/second, then radians/second.
+dNdt_raw = np.gradient(N, t, edge_order=2)
+omega_raw = dNdt_raw * (2.0 * np.pi / TICKS_PER_REV)
+
+# ==========================================
 # FIT QUALITY METRICS
 # ==========================================
 
@@ -448,6 +459,16 @@ ax2.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
 # ==========================================
 # SUBPLOT 3: ANGULAR VELOCITY COMPARISON
 # ==========================================
+
+ax3.plot(
+    t_ms,
+    omega_raw,
+    color="gray",
+    linewidth=0.7,
+    alpha=0.45,
+    zorder=1,
+    label="Raw encoder velocity (central difference)"
+)
 
 ax3.plot(
     t_ms,
